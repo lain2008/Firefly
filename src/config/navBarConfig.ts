@@ -18,7 +18,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 
 	// 文章及其子菜单
 	links.push({
-		name: "文章",
+		name: "政研室",
 		url: "#",
 		icon: "material-symbols:article",
 		children: [
@@ -38,7 +38,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 
 	//社交及其子菜单
 	links.push({
-		name: "社交",
+		name: "中宣部",
 		url: "#",
 		icon: "material-symbols:group",
 		children: [
@@ -82,44 +82,30 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		],
 	});
 
-	// 关于及其子菜单
-	links.push({
-		name: "关于",
-		url: "#",
-		icon: "material-symbols:info",
-		children: [
-			// 打赏
-			LinkPresets.Sponsor,
-
-			// 关于页面
-			LinkPresets.About,
-		],
-	});
-
 	// 自定义导航栏链接
 	links.push({
-		name: "链接",
+		name: "外交部",
 		url: "#",
 		icon: "material-symbols:link",
 		// 子菜单
 		children: [
 			{
-				name: "GitHub",
-				url: "https://github.com/CuteLeaf/Firefly",
+				name: "中国政府网",
+				url: "https://www.gov.cn/",
 				external: true,
-				icon: "fa7-brands:github",
+				icon: "material-symbols:account-balance",
 			},
 			{
-				name: "Gitee",
-				url: "https://gitee.com/CuteLeaf/Firefly",
+				name: "新华网",
+				url: "http://www.xinhuanet.com/",
 				external: true,
-				icon: "fa7-brands:gitee",
+				icon: "material-symbols:newspaper",
 			},
 			{
-				name: "Firefly文档",
-				url: "https://docs-firefly.cuteleaf.cn",
+				name: "人民网",
+				url: "http://www.people.com.cn/",
 				external: true,
-				icon: "material-symbols:docs",
+				icon: "material-symbols:newspaper",
 			},
 		],
 	});
@@ -146,7 +132,7 @@ export const navBarSearchConfig: NavBarSearchConfig = {
 // ============================================================================
 export const LinkPresets: Record<string, NavBarLink> = {
 	Home: {
-		name: "主页",
+		name: "党中央",
 		url: "/",
 		icon: "material-symbols:home",
 	},
