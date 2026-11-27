@@ -42,7 +42,7 @@ const pages = resolvePageToggles({
 
 export const siteConfig: SiteConfig = {
 	// 站点标题
-	title: "政策研究室",
+	title: "中南海",
 
 	// 站点副标题
 	subtitle: "",
@@ -51,10 +51,10 @@ export const siteConfig: SiteConfig = {
 	site_url: "https://lain2008.github.io/Firefly/",
 
 	// 站点描述
-	description: "政策研究室",
+	description: "中共中央委员会",
 
 	// 站点关键词
-	keywords: ["政策研究室"],
+	keywords: ["为人民服务"],
 
 	// 主题色
 	themeColor: {
