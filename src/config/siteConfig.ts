@@ -48,7 +48,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "Demo site",
 
 	// 站点 URL
-	site_url: "https://hanlan.ai",
+	site_url: "https://hanniba.ai",
 
 
 	// 站点描述
