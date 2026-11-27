@@ -1,0 +1,47 @@
+/* ===========================================================
+ * 党政风格主题 - 暗红渐变底色
+ * 想调整颜色：只改下面 --gov-* 三个变量即可
+ * =========================================================== */
+:root {
+  --gov-red-deep: #2a0708;
+  --gov-red-mid: #6b1013;
+  --gov-gold: #d4af37;
+}
+
+/* 暗红渐变背景，fixed 让渐变铺满整屏不随滚动拉伸 */
+html,
+body {
+  background-image: linear-gradient(
+    160deg,
+    var(--gov-red-mid) 0%,
+    var(--gov-red-deep) 45%,
+    #1a0405 100%
+  ) !important;
+  background-attachment: fixed !important;
+  background-color: var(--gov-red-deep) !important;
+}
+
+/* 主题强调色调为金色，替代原主题色 */
+:root {
+  --primary: var(--gov-gold);
+  --title-active: var(--gov-gold);
+  --toc-item-active: var(--gov-gold);
+}
+
+:root.dark {
+  --primary: var(--gov-gold);
+  --title-active: var(--gov-gold);
+  --toc-item-active: var(--gov-gold);
+}
+
+/* 卡片改为深色半透明，压住底纹又保持可读 */
+.card-base {
+  background-color: rgba(20, 4, 5, 0.72) !important;
+  border-color: rgba(212, 175, 55, 0.18) !important;
+  backdrop-filter: blur(6px);
+}
+
+/* 标题与正文提升对比度 */
+:root.dark {
+  --content-meta: rgba(255, 235, 220, 0.72);
+}
