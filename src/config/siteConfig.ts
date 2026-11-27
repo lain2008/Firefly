@@ -48,7 +48,7 @@ export const siteConfig: SiteConfig = {
 	subtitle: "Demo site",
 
 	// 站点 URL
-	site_url: "https://hanniba.ai",
+	site_url: "https://lain2008.github.io/Firefly/",
 
 
 	// 站点描述
