@@ -59,27 +59,32 @@ export const backgroundWallpaper: BackgroundWallpaperConfig = {
 			// 是否启用主页横幅文字
 			enable: true,
 			// 主页横幅主标题
-			title: "政策研究室",
+			title: "为人民服务",
 			// 主页横幅主标题字体大小
 			titleSize: "4.5rem",
 			// 主页横幅副标题
 			subtitle: [
-				"调查研究 · 决策参考 · 政策解读",
-				"实事求是 · 久久为功",
+				"马克思主义哲学是认识世界、改造世界的科学世界观和方法论。——《马克思选集》",
+				"理论一经掌握群众，也会变成物质力量。——马克思",
+				"实事求是。——毛泽东",
+				"为人民服务。——毛泽东",
+				"发展才是硬道理。——邓小平",
+				"江山就是人民，人民就是江山。——习近平",
+				"人民对美好生活的向往，就是我们的奋斗目标。——习近平",
 			],
 			// 主页横幅副标题字体大小
-			subtitleSize: "1.5rem",
+			subtitleSize: "1.15rem",
 			typewriter: {
 				// 是否启用打字机效果
 				// 打字机开启 → 循环显示所有副标题
 				// 打字机关闭 → 每次刷新随机显示一条副标题
 				enable: true,
 				// 打字速度（毫秒）
-				speed: 100,
+				speed: 55,
 				// 删除速度（毫秒）
-				deleteSpeed: 50,
+				deleteSpeed: 25,
 				// 完全显示后的暂停时间（毫秒）
-				pauseTime: 2000,
+				pauseTime: 3200,
 			},
 			// 是否显示标题下方的链接图标
 			linksEnable: false,
