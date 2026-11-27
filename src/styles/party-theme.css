@@ -21,17 +21,28 @@ body {
   background-color: var(--gov-red-deep) !important;
 }
 
-/* 主题强调色调为金色，替代原主题色 */
-:root {
-  --primary: var(--gov-gold);
-  --title-active: var(--gov-gold);
-  --toc-item-active: var(--gov-gold);
-}
-
+/* ===========================================================
+ * 主题强调色：全部改金色，替代原主题色的粉红
+ * 加 !important 是因为本文件先于 variables 加载，会被后加载覆盖
+ * =========================================================== */
+:root,
 :root.dark {
-  --primary: var(--gov-gold);
-  --title-active: var(--gov-gold);
-  --toc-item-active: var(--gov-gold);
+  --primary: var(--gov-gold) !important;
+  --title-active: var(--gov-gold) !important;
+  --toc-item-active: var(--gov-gold) !important;
+  --btn-content: #d9b44a !important;
+  --btn-regular-bg: rgba(212, 175, 55, 0.16) !important;
+  --btn-regular-bg-hover: rgba(212, 175, 55, 0.26) !important;
+  --btn-regular-bg-active: rgba(212, 175, 55, 0.36) !important;
+  --btn-plain-bg-hover: rgba(212, 175, 55, 0.16) !important;
+  --btn-plain-bg-active: rgba(212, 175, 55, 0.24) !important;
+  --btn-card-bg-hover: rgba(212, 175, 55, 0.14) !important;
+  --btn-card-bg-active: rgba(212, 175, 55, 0.22) !important;
+  --selection-bg: rgba(212, 175, 55, 0.28) !important;
+  --link-underline: rgba(212, 175, 55, 0.5) !important;
+  --inline-code-color: #e0c060 !important;
+  --toc-badge-bg: rgba(212, 175, 55, 0.18) !important;
+  --toc-btn-active: rgba(212, 175, 55, 0.22) !important;
 }
 
 /* 卡片改为深色半透明，压住底纹又保持可读 */
