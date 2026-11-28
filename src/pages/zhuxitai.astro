@@ -1,0 +1,522 @@
+---
+// 主席台 · 图形化管理区
+// 静态站无后端：所有写操作走 GitHub Contents API，token 由使用者在本页自填，
+// 仅存于浏览器 localStorage，不经过任何第三方服务器。
+const REPO = "lain2008/Firefly";
+const BRANCH = "master";
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>主席台 · 政策研究室</title>
+    <style is:inline>
+      :root {
+        --z-red-deep: #2a0708;
+        --z-red-mid: #6b1013;
+        --z-gold: #d4af37;
+        --z-gold-soft: #e8c96a;
+        --z-ink: #f5e9d0;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; min-height: 100%;
+        font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        color: var(--z-ink);
+        background: linear-gradient(160deg, var(--z-red-mid) 0%, var(--z-red-deep) 45%, #1a0405 100%) fixed;
+      }
+      a { color: var(--z-gold-soft); }
+      .gate {
+        min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+      }
+      .gate-card, .panel {
+        width: 100%; max-width: 760px;
+        background: rgba(20, 4, 5, 0.82);
+        border: 1px solid rgba(212, 175, 55, 0.35);
+        border-radius: 14px;
+        padding: 36px;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(8px);
+      }
+      .crest { text-align: center; font-size: 40px; letter-spacing: 0.3em; margin-bottom: 8px; }
+      h1 { text-align: center; margin: 0 0 6px; font-size: 28px; color: var(--z-gold-soft); letter-spacing: 0.2em; }
+      .sub { text-align: center; margin: 0 0 28px; font-size: 13px; opacity: 0.7; }
+      label { display: block; font-size: 13px; margin: 16px 0 6px; color: var(--z-gold-soft); }
+      input, textarea, select {
+        width: 100%; padding: 10px 12px; border-radius: 8px;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        background: rgba(0, 0, 0, 0.35); color: var(--z-ink);
+        font-size: 14px; font-family: inherit; outline: none;
+      }
+      input:focus, textarea:focus, select:focus { border-color: var(--z-gold); }
+      textarea { resize: vertical; line-height: 1.6; }
+      button {
+        cursor: pointer; border: none; border-radius: 8px;
+        padding: 11px 20px; font-size: 14px; font-weight: 600;
+        background: linear-gradient(180deg, #b8862b, #8a6418); color: #fff;
+        transition: opacity .2s, transform .1s;
+      }
+      button:hover { opacity: .9; }
+      button:active { transform: translateY(1px); }
+      button.ghost { background: rgba(212, 175, 55, .15); color: var(--z-gold-soft); border: 1px solid rgba(212, 175, 55, .35); }
+      .btnrow { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 24px; }
+      .tabs { display: flex; gap: 8px; margin-bottom: 24px; border-bottom: 1px solid rgba(212,175,55,.25); }
+      .tab { padding: 10px 18px; cursor: pointer; font-size: 14px; color: var(--z-ink); opacity: .6; border-bottom: 2px solid transparent; }
+      .tab.active { opacity: 1; color: var(--z-gold-soft); border-bottom-color: var(--z-gold); }
+      .section { display: none; }
+      .section.active { display: block; }
+      .hint { font-size: 12px; opacity: .6; margin-top: 6px; line-height: 1.5; }
+      .msg { margin-top: 16px; padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; }
+      .msg.ok { display: block; background: rgba(80, 160, 90, .18); color: #a8e0a8; }
+      .msg.err { display: block; background: rgba(200, 60, 60, .18); color: #ffb0b0; }
+      .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+      .topbar h1 { margin: 0; font-size: 22px; text-align: left; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } .gate-card, .panel { padding: 22px; } }
+      .color-row { display: flex; align-items: center; gap: 12px; }
+      .color-row input[type=color] { width: 56px; height: 40px; padding: 2px; cursor: pointer; }
+      .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.3); border-top-color: #fff; border-radius: 50%; animation: sp .7s linear infinite; vertical-align: -2px; margin-right: 6px; }
+      @keyframes sp { to { transform: rotate(360deg); } }
+      .preview { margin-top: 12px; padding: 14px; border-radius: 8px; background: rgba(0,0,0,.3); font-size: 12px; opacity: .8; white-space: pre-wrap; max-height: 160px; overflow: auto; }
+      .lock-note { font-size: 12px; text-align: center; opacity: .55; margin-top: 20px; line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <!-- 秘钥门 -->
+    <div class="gate" id="gate">
+      <div class="gate-card">
+        <div class="crest">★</div>
+        <h1>主 席 台</h1>
+        <p class="sub">政策研究室 · 内容管理中枢</p>
+        <label for="key">请输入秘钥</label>
+        <input id="key" type="password" placeholder="人民万岁" autocomplete="off" />
+        <div class="btnrow" style="justify-content:center">
+          <button id="enterBtn">进入</button>
+        </div>
+        <div class="msg err" id="gateMsg"></div>
+        <p class="lock-note">仅限授权人员进入<br />秘钥错误将无法访问管理功能</p>
+      </div>
+    </div>
+
+    <!-- 管理面板 -->
+    <div class="gate" id="app" style="display:none; align-items:flex-start; padding-top:40px">
+      <div class="panel">
+        <div class="topbar">
+          <h1>★ 主 席 台</h1>
+          <button class="ghost" id="logoutBtn">退出</button>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" data-tab="site">站点设置</div>
+          <div class="tab" data-tab="post">写文章</div>
+          <div class="tab" data-tab="token">连接设置</div>
+        </div>
+
+        <!-- 站点设置 -->
+        <div class="section active" id="sec-site">
+          <div class="grid2">
+            <div>
+              <label>站点标题</label>
+              <input id="f-title" />
+            </div>
+            <div>
+              <label>导航栏标题</label>
+              <input id="f-navTitle" />
+            </div>
+            <div>
+              <label>站点副标题</label>
+              <input id="f-subtitle" />
+            </div>
+            <div>
+              <label>站点描述</label>
+              <input id="f-description" />
+            </div>
+          </div>
+
+          <label>首页大字（艺术字）</label>
+          <input id="f-heroTitle" />
+
+          <label>滚动名言（每行一句）</label>
+          <textarea id="f-quotes" rows="10"></textarea>
+          <div class="hint">每行为一条，逐条打字轮播。建议 20 字以内以获得最佳显示效果。</div>
+
+          <label style="margin-top:20px">主题配色</label>
+          <div class="grid2">
+            <div class="color-row"><input type="color" id="f-redDeep" /><span>深红（底色）</span></div>
+            <div class="color-row"><input type="color" id="f-redMid" /><span>中红（渐变）</span></div>
+            <div class="color-row"><input type="color" id="f-gold" /><span>金色（强调）</span></div>
+          </div>
+
+          <div class="btnrow">
+            <button id="saveSiteBtn">提交站点设置</button>
+            <button class="ghost" id="previewSiteBtn">预览改动</button>
+          </div>
+          <div class="msg" id="siteMsg"></div>
+        </div>
+
+        <!-- 写文章 -->
+        <div class="section" id="sec-post">
+          <label>文章标题</label>
+          <input id="p-title" placeholder="请输入标题" />
+          <div class="grid2">
+            <div>
+              <label>发布日期</label>
+              <input id="p-date" type="date" />
+            </div>
+            <div>
+              <label>分类</label>
+              <input id="p-category" placeholder="政策解读" />
+            </div>
+          </div>
+          <label>标签（英文逗号分隔）</label>
+          <input id="p-tags" placeholder="政策,研究" />
+          <label>摘要</label>
+          <input id="p-desc" placeholder="一句话简介" />
+          <label>正文（Markdown）</label>
+          <textarea id="p-body" rows="14" placeholder="# 标题&#10;&#10;正文内容..."></textarea>
+          <div class="btnrow">
+            <button id="postBtn">发布文章</button>
+            <button class="ghost" id="previewPostBtn">预览 Markdown</button>
+          </div>
+          <div class="msg" id="postMsg"></div>
+          <div class="preview" id="postPreview" style="display:none"></div>
+        </div>
+
+        <!-- 连接设置 -->
+        <div class="section" id="sec-token">
+          <p class="hint" style="margin-top:0">
+            本页为纯静态页面，写入仓库需通过 GitHub API。请在下方填入你自己的
+            <b>Personal Access Token</b>（需 repo 权限）。Token 只保存在此浏览器，不会上传到任何服务器。
+          </p>
+          <label>GitHub 用户名</label>
+          <input id="t-user" value="lain2008" />
+          <label>Personal Access Token</label>
+          <input id="t-token" type="password" placeholder="ghp_..." autocomplete="off" />
+          <div class="hint">
+            获取方式：GitHub → 头像 → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token，勾选 repo 权限。
+          </div>
+          <div class="btnrow">
+            <button id="saveTokenBtn">保存连接</button>
+            <button class="ghost" id="testTokenBtn">测试连接</button>
+          </div>
+          <div class="msg" id="tokenMsg"></div>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline define:vars={{ REPO, BRANCH }}>
+      (function () {
+        "use strict";
+        var KEY = "人民万岁";
+        var SESSION = "zhuxitai_auth";
+        var LS_TOKEN = "zhuxitai_token";
+        var LS_USER = "zhuxitai_user";
+        var API = "https://api.github.com";
+
+        var $ = function (id) { return document.getElementById(id); };
+
+        function showMsg(id, text, ok) {
+          var el = $(id);
+          el.textContent = text;
+          el.className = "msg " + (ok ? "ok" : "err");
+          el.style.display = "block";
+        }
+        function clearMsg(id) { $(id).style.display = "none"; }
+
+        // 门禁
+        if (sessionStorage.getItem(SESSION) === "1") {
+          $("gate").style.display = "none";
+          $("app").style.display = "flex";
+        }
+        function enter() {
+          if ($("key").value.trim() === KEY) {
+            sessionStorage.setItem(SESSION, "1");
+            $("gate").style.display = "none";
+            $("app").style.display = "flex";
+            loadSettings();
+          } else {
+            showMsg("gateMsg", "秘钥错误，请重新输入。", false);
+          }
+        }
+        $("enterBtn").addEventListener("click", enter);
+        $("key").addEventListener("keydown", function (e) { if (e.key === "Enter") enter(); });
+        $("logoutBtn").addEventListener("click", function () {
+          sessionStorage.removeItem(SESSION);
+          $("app").style.display = "none";
+          $("gate").style.display = "flex";
+          $("key").value = "";
+        });
+
+        // Tab 切换
+        document.querySelectorAll(".tab").forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            document.querySelectorAll(".tab").forEach(function (t) { t.classList.remove("active"); });
+            document.querySelectorAll(".section").forEach(function (s) { s.classList.remove("active"); });
+            tab.classList.add("active");
+            $("sec-" + tab.dataset.tab).classList.add("active");
+          });
+        });
+
+        // Token
+        function getToken() { return localStorage.getItem(LS_TOKEN) || ""; }
+        function getUser() { return localStorage.getItem(LS_USER) || "lain2008"; }
+        $("t-user").value = getUser();
+        $("t-token").value = getToken();
+        $("saveTokenBtn").addEventListener("click", function () {
+          localStorage.setItem(LS_USER, $("t-user").value.trim() || "lain2008");
+          localStorage.setItem(LS_TOKEN, $("t-token").value.trim());
+          showMsg("tokenMsg", "连接信息已保存到本浏览器。", true);
+        });
+        $("testTokenBtn").addEventListener("click", async function () {
+          if (!getToken()) { showMsg("tokenMsg", "请先保存 Token。", false); return; }
+          showMsg("tokenMsg", "测试中…", true);
+          try {
+            var res = await fetch(API + "/repos/" + REPO, {
+              headers: { Authorization: "token " + getToken(), Accept: "application/vnd.github+json" }
+            });
+            var d = await res.json();
+            if (res.ok) showMsg("tokenMsg", "连接成功：" + d.full_name + "（权限正常）", true);
+            else showMsg("tokenMsg", "连接失败：" + (d.message || res.status), false);
+          } catch (e) { showMsg("tokenMsg", "请求失败：" + e.message, false); }
+        });
+
+        // GitHub Contents API
+        async function getFile(path) {
+          var res = await fetch(API + "/repos/" + REPO + "/contents/" + path + "?ref=" + BRANCH, {
+            headers: { Authorization: "token " + getToken(), Accept: "application/vnd.github+json" }
+          });
+          if (!res.ok) throw new Error("读取 " + path + " 失败：" + res.status);
+          var d = await res.json();
+          return { sha: d.sha, content: decodeURIComponent(escape(atob(d.content.replace(/\s/g, "")))) };
+        }
+        function encodeContent(str) {
+          var bytes = new TextEncoder().encode(str);
+          var bin = "";
+          for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+          return btoa(bin);
+        }
+        async function putFile(path, content, sha, message) {
+          var body = { message: message, content: encodeContent(content), branch: BRANCH };
+          if (sha) body.sha = sha;
+          var res = await fetch(API + "/repos/" + REPO + "/contents/" + path, {
+            method: "PUT",
+            headers: {
+              Authorization: "token " + getToken(),
+              Accept: "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          });
+          if (!res.ok) {
+            var d = await res.json().catch(function () { return {}; });
+            throw new Error("提交失败：" + (d.message || res.status));
+          }
+          return await res.json();
+        }
+
+        // 配置解析 / 生成
+        function extractStr(src, key) {
+          var re = new RegExp('\\b' + key + ':\\s*"((?:[^"\\\\]|\\\\.)*)"');
+          var m = src.match(re);
+          return m ? m[1] : "";
+        }
+        function replaceStr(src, key, val) {
+          var re = new RegExp('(\\b' + key + ':\\s*")((?:[^"\\\\]|\\\\.)*)(")');
+          return src.replace(re, function (_, a, _old, c) { return a + val.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + c; });
+        }
+        function extractArray(src, key) {
+          var re = new RegExp('\\b' + key + ':\\s*\\[([\\s\\S]*?)\\],');
+          var m = src.match(re);
+          if (!m) return [];
+          var arr = [];
+          var re2 = /"((?:[^"\\]|\\.)*)"/g, mm;
+          while ((mm = re2.exec(m[1])) !== null) arr.push(mm[1]);
+          return arr;
+        }
+        function replaceArray(src, key, lines) {
+          var re = new RegExp('(\\b' + key + ':\\s*\\[)[\\s\\S]*?(\\n\\s*\\],)');
+          var indent = "				";
+          var body = lines.map(function (l) {
+            return indent + JSON.stringify(l) + ",";
+          }).join("\n");
+          return src.replace(re, function (_, a, b) { return a + "\n" + body + b; });
+        }
+        function extractColor(src, key) {
+          var re = new RegExp('--' + key + ':\\s*(#[0-9a-fA-F]{6})');
+          var m = src.match(re);
+          return m ? m[1] : "#000000";
+        }
+        function replaceColor(src, key, val) {
+          var re = new RegExp('(--' + key + ':\\s*)#[0-9a-fA-F]{6}');
+          return src.replace(re, function (_, a) { return a + val; });
+        }
+
+        // 载入设置
+        async function loadSettings() {
+          try {
+            if (!getToken()) {
+              showMsg("siteMsg", "请先在「连接设置」中保存 GitHub Token 并测试通过。", false);
+              return;
+            }
+            var site = await getFile("src/config/siteConfig.ts");
+            var wall = await getFile("src/config/backgroundWallpaper.ts");
+            var theme = await getFile("src/styles/party-theme.css");
+            $("f-title").value = extractStr(site.content, "title");
+            $("f-navTitle").value = extractStr(site.content.replace(/[\s\S]*navbar:\s*\{/, ""), "title");
+            $("f-subtitle").value = extractStr(site.content, "subtitle");
+            $("f-description").value = extractStr(site.content, "description");
+            $("f-heroTitle").value = extractStr(wall.content, "title");
+            $("f-quotes").value = extractArray(wall.content, "subtitle").join("\n");
+            $("f-redDeep").value = extractColor(theme.content, "gov-red-deep");
+            $("f-redMid").value = extractColor(theme.content, "gov-red-mid");
+            $("f-gold").value = extractColor(theme.content, "gov-gold");
+          } catch (e) {
+            showMsg("siteMsg", "载入失败：" + e.message, false);
+          }
+        }
+
+        // 预览
+        $("previewSiteBtn").addEventListener("click", function () {
+          var quotes = $("f-quotes").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+          var out = [
+            "站点标题：" + $("f-title").value,
+            "导航栏标题：" + $("f-navTitle").value,
+            "副标题：" + $("f-subtitle").value,
+            "描述：" + $("f-description").value,
+            "首页大字：" + $("f-heroTitle").value,
+            "名言条数：" + quotes.length,
+            "配色：" + $("f-redDeep").value + " / " + $("f-redMid").value + " / " + $("f-gold").value,
+            "",
+            "前三条名言：",
+            quotes.slice(0, 3).join("\n")
+          ].join("\n");
+          var p = $("siteMsg");
+          p.textContent = out;
+          p.className = "msg ok";
+          p.style.whiteSpace = "pre-wrap";
+          p.style.display = "block";
+        });
+
+        // 保存站点设置
+        $("saveSiteBtn").addEventListener("click", async function () {
+          if (!getToken()) { showMsg("siteMsg", "请先在「连接设置」中保存 GitHub Token。", false); return; }
+          var btn = this;
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spin"></span>提交中…';
+          try {
+            var site = await getFile("src/config/siteConfig.ts");
+            var wall = await getFile("src/config/backgroundWallpaper.ts");
+            var theme = await getFile("src/styles/party-theme.css");
+            var s = site.content;
+            s = replaceStr(s, "title", $("f-title").value);
+            // navbar.title：仅在 navbar 段之后替换第一个 title
+            var navIdx = s.indexOf("navbar: {");
+            if (navIdx > -1) {
+              var head = s.slice(0, navIdx);
+              var tail = s.slice(navIdx);
+              tail = tail.replace(/(\btitle:\s*")((?:[^"\\]|\\.)*)(")/, function (_, a, _o, c) {
+                return a + $("f-navTitle").value.replace(/"/g, '\\"') + c;
+              });
+              s = head + tail;
+            }
+            s = replaceStr(s, "subtitle", $("f-subtitle").value);
+            s = replaceStr(s, "description", $("f-description").value);
+
+            var w = wall.content;
+            w = replaceStr(w, "title", $("f-heroTitle").value);
+            var quotes = $("f-quotes").value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+            if (quotes.length === 0) throw new Error("名言列表不能为空");
+            w = replaceArray(w, "subtitle", quotes);
+
+            var t = theme.content;
+            t = replaceColor(t, "gov-red-deep", $("f-redDeep").value);
+            t = replaceColor(t, "gov-red-mid", $("f-redMid").value);
+            t = replaceColor(t, "gov-gold", $("f-gold").value);
+
+            await putFile("src/config/siteConfig.ts", s, site.sha, "chore: 主席台更新站点设置");
+            await putFile("src/config/backgroundWallpaper.ts", w, wall.sha, "chore: 主席台更新首页名言");
+            await putFile("src/styles/party-theme.css", t, theme.sha, "chore: 主席台更新主题配色");
+            showMsg("siteMsg", "已提交，GitHub Actions 将在约 1 分钟后自动部署。", true);
+          } catch (e) {
+            showMsg("siteMsg", "提交失败：" + e.message, false);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "提交站点设置";
+          }
+        });
+
+        // 文章预览
+        $("previewPostBtn").addEventListener("click", function () {
+          var title = $("p-title").value || "未命名";
+          var date = $("p-date").value || new Date().toISOString().slice(0, 10);
+          var cat = $("p-category").value || "";
+          var tags = $("p-tags").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+          var desc = $("p-desc").value || "";
+          var front = [
+            "---",
+            'title: "' + title + '"',
+            "published: " + date,
+            "description: " + JSON.stringify(desc),
+            "tags: [" + tags.map(function (t) { return JSON.stringify(t); }).join(", ") + "]",
+            "category: " + JSON.stringify(cat),
+            'image: ""',
+            "draft: false",
+            "---"
+          ].join("\n");
+          $("postPreview").textContent = front + "\n\n" + $("p-body").value;
+          $("postPreview").style.display = "block";
+        });
+
+        // 发布文章
+        $("postBtn").addEventListener("click", async function () {
+          if (!getToken()) { showMsg("postMsg", "请先在「连接设置」中保存 GitHub Token。", false); return; }
+          var title = $("p-title").value.trim();
+          if (!title) { showMsg("postMsg", "请填写文章标题。", false); return; }
+          var body = $("p-body").value.trim();
+          if (!body) { showMsg("postMsg", "请填写正文。", false); return; }
+          var btn = this;
+          btn.disabled = true;
+          btn.innerHTML = '<span class="spin"></span>发布中…';
+          try {
+            var date = $("p-date").value || new Date().toISOString().slice(0, 10);
+            var cat = $("p-category").value.trim() || "";
+            var tags = $("p-tags").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+            var desc = $("p-desc").value.trim() || "";
+            var safe = title.replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, "-").slice(0, 60);
+            var path = "src/content/posts/" + date + "-" + safe + ".md";
+            var md = [
+              "---",
+              "title: " + JSON.stringify(title),
+              "published: " + date,
+              "description: " + JSON.stringify(desc),
+              "tags: [" + tags.map(function (t) { return JSON.stringify(t); }).join(", ") + "]",
+              "category: " + JSON.stringify(cat),
+              'image: ""',
+              "draft: false",
+              "---",
+              "",
+              body,
+              ""
+            ].join("\n");
+            await putFile(path, md, null, "post: " + title);
+            showMsg("postMsg", "已发布：" + path + "。Actions 部署后即可访问。", true);
+            $("p-title").value = "";
+            $("p-body").value = "";
+            $("p-desc").value = "";
+          } catch (e) {
+            showMsg("postMsg", "发布失败：" + e.message, false);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = "发布文章";
+          }
+        });
+
+        // 默认日期
+        $("p-date").value = new Date().toISOString().slice(0, 10);
+      })();
+    </script>
+  </body>
+</html>

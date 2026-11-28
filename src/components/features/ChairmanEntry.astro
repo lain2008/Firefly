@@ -1,0 +1,54 @@
+---
+// 主席台入口：固定在页面角落，点击进入管理区
+import { url } from "@/utils/url-utils";
+const href = url("/zhuxitai/");
+---
+
+<a
+  href={href}
+  class="chairman-entry"
+  aria-label="主席台"
+  title="主席台"
+  data-swup-ignore
+>
+  <span class="chairman-star">★</span>
+  <span class="chairman-label">主席台</span>
+</a>
+
+<style>
+  .chairman-entry {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #8b0d16, #5c0710);
+    border: 1px solid rgba(212, 175, 55, 0.75);
+    color: #f0d478;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .chairman-entry:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  }
+  .chairman-star {
+    font-size: 15px;
+    line-height: 1;
+  }
+  @media (max-width: 640px) {
+    .chairman-entry {
+      right: 12px;
+      bottom: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+  }
+</style>
