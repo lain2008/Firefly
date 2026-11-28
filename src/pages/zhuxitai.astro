@@ -189,14 +189,17 @@ const BRANCH = "master";
         <div class="section" id="sec-token">
           <p class="hint" style="margin-top:0">
             本页为纯静态页面，写入仓库需通过 GitHub API。请在下方填入你自己的
-            <b>Personal Access Token</b>（需 repo 权限）。Token 只保存在此浏览器，不会上传到任何服务器。
+            <b>Personal Access Token</b>。Token 只保存在此浏览器，不会上传到任何服务器。
           </p>
           <label>GitHub 用户名</label>
           <input id="t-user" value="lain2008" />
           <label>Personal Access Token</label>
-          <input id="t-token" type="password" placeholder="ghp_..." autocomplete="off" />
+          <input id="t-token" type="password" placeholder="ghp_... 或 github_pat_..." autocomplete="off" />
           <div class="hint">
-            获取方式：GitHub → 头像 → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token，勾选 repo 权限。
+            二选一：<br />
+            ① Classic Token：Settings → Developer settings → Tokens (classic) → Generate new token，勾选 <b>repo</b>。<br />
+            ② Fine-grained token：Only select repositories 选 <b>lain2008/Firefly</b>，Repository permissions → <b>Contents: Read and write</b>。<br />
+            填好后点「测试连接」，会检查写权限。
           </div>
           <div class="btnrow">
             <button id="saveTokenBtn">保存连接</button>
@@ -277,9 +280,18 @@ const BRANCH = "master";
             var res = await fetch(API + "/repos/" + REPO, {
               headers: { Authorization: "token " + getToken(), Accept: "application/vnd.github+json" }
             });
-            var d = await res.json();
-            if (res.ok) showMsg("tokenMsg", "连接成功：" + d.full_name + "（权限正常）", true);
-            else showMsg("tokenMsg", "连接失败：" + (d.message || res.status), false);
+            var d = await res.json().catch(function () { return {}; });
+            if (!res.ok) {
+              showMsg("tokenMsg", "连接失败：" + (d.message || res.status), false);
+              return;
+            }
+            var perm = d.permissions || {};
+            var canWrite = perm.push === true || perm.admin === true || perm.maintain === true;
+            if (canWrite) {
+              showMsg("tokenMsg", "连接成功：" + d.full_name + "（写权限正常，可发布文章）", true);
+            } else {
+              showMsg("tokenMsg", "Token 有效但没有写权限。请换 classic Token 勾选 repo，或 fine-grained Token 选本仓库并授予 Contents: Read and write。", false);
+            }
           } catch (e) { showMsg("tokenMsg", "请求失败：" + e.message, false); }
         });
 
@@ -312,7 +324,11 @@ const BRANCH = "master";
           });
           if (!res.ok) {
             var d = await res.json().catch(function () { return {}; });
-            throw new Error("提交失败：" + (d.message || res.status));
+            var msg = d.message || res.status;
+            if (msg === "Resource not accessible by personal access token" || res.status === 403) {
+              msg = "Token 无仓库写权限。请换 classic Token 勾选 repo，或 fine-grained Token 选 lain2008/Firefly 并授予 Contents: Read and write";
+            }
+            throw new Error("提交失败：" + msg);
           }
           return await res.json();
         }
