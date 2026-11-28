@@ -5,7 +5,7 @@ export const announcementConfig: AnnouncementConfig = {
 	title: "",
 
 	// 公告内容
-	content: "欢迎来到我的博客！这是一则示例公告。",
+	content: "站长为共青团员，全日制高校在读，自认为是坚定的马克思主义学生。一腔热忱要建设家乡，忠于党和国家。正在学公基和职测，目标省考。会在这个站点发布一些学习笔记和时政感悟，欢迎关注。",
 
 	// 是否允许用户关闭公告
 	closable: true,

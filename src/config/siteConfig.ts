@@ -42,7 +42,7 @@ const pages = resolvePageToggles({
 
 export const siteConfig: SiteConfig = {
 	// 站点标题
-	title: "中南海",
+	title: "中南海以北",
 
 	// 站点副标题
 	subtitle: "",
@@ -107,8 +107,8 @@ export const siteConfig: SiteConfig = {
 			valueDark: "assets/images/logo/firefly-dark.png",
 			alt: "🍀",
 		},
-		// 导航栏标题
-		title: "中南海",
+	// 导航栏标题
+	title: "中南海以北",
 		// 全宽导航栏，导航栏是否占满屏幕宽度
 		widthFull: false,
 		// 导航菜单对齐方式，left：左对齐，center：居中

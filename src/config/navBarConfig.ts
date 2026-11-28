@@ -38,7 +38,7 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 
 	//社交及其子菜单
 	links.push({
-		name: "中宣部",
+		name: "外交部",
 		url: "#",
 		icon: "material-symbols:group",
 		children: [
@@ -84,16 +84,22 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 
 	// 自定义导航栏链接
 	links.push({
-		name: "外交部",
+		name: "中宣部",
 		url: "#",
 		icon: "material-symbols:link",
 		// 子菜单
 		children: [
 			{
-				name: "中国政府网",
-				url: "https://www.gov.cn/",
+				name: "人民日报",
+				url: "http://www.people.com.cn/",
 				external: true,
-				icon: "material-symbols:account-balance",
+				icon: "material-symbols:newspaper",
+			},
+			{
+				name: "半月谈",
+				url: "http://www.banyuetan.org/",
+				external: true,
+				icon: "material-symbols:newspaper",
 			},
 			{
 				name: "新华网",
@@ -102,10 +108,22 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 				icon: "material-symbols:newspaper",
 			},
 			{
-				name: "人民网",
-				url: "http://www.people.com.cn/",
+				name: "河北省官网",
+				url: "https://www.hebei.gov.cn/",
 				external: true,
-				icon: "material-symbols:newspaper",
+				icon: "material-symbols:account-balance",
+			},
+			{
+				name: "唐山市官网",
+				url: "https://www.tangshan.gov.cn/",
+				external: true,
+				icon: "material-symbols:account-balance",
+			},
+			{
+				name: "沧州市官网",
+				url: "https://www.cangzhou.gov.cn/",
+				external: true,
+				icon: "material-symbols:account-balance",
 			},
 		],
 	});
